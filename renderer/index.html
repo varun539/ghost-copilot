@@ -1,28 +1,61 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8" />
-  <title>GhostCopilot</title>
-  <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: ui-sans-serif, "Segoe UI", system-ui;
-      background: #0b0b0e;
-      color: #e4e4e7;
-    }
-    .box { text-align: center; }
-    h1 { font-size: 18px; margin: 0 0 6px; }
-    p { font-size: 13px; color: #71717a; margin: 0; }
-  </style>
+<meta charset="utf-8" />
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: transparent; overflow: hidden;
+    font-family: ui-sans-serif, "Segoe UI", system-ui;
+    user-select: none;
+  }
+  #card {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    background: rgba(10, 10, 13, 0.93);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  #bar {
+    height: 30px; flex: 0 0 30px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: grab;
+  }
+  #bar:active { cursor: grabbing; }
+  #dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+  #title { font-size: 11px; color: #a1a1aa; letter-spacing: .04em; }
+  #close { margin-left: auto; font-size: 13px; color: #71717a; padding: 0 6px; }
+  #close:hover { color: #fff; }
+  #body { flex: 1; padding: 12px 14px; font-size: 12.5px;
+          color: #e4e4e7; line-height: 1.7; }
+  .k { font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+       background: rgba(255,255,255,.09); padding: 1px 5px; border-radius: 4px; }
+  .dim { color: #8b8b93; }
+</style>
 </head>
 <body>
-  <div class="box">
-    <h1>GhostCopilot</h1>
-    <p>Stage 1 — window works. Next: make it invisible.</p>
+  <div id="card">
+    <div id="bar">
+      <div id="dot"></div>
+      <span id="title">GhostCopilot — stage 2</span>
+      <span id="close">✕</span>
+    </div>
+    <div id="body">
+      Window is live. Nothing here yet.<br><br>
+      <span class="dim">
+        Hover over me → I become clickable.<br>
+        Move away → clicks pass straight through.<br>
+        Drag the title bar to reposition.<br><br>
+        <span class="k">Ctrl</span> <span class="k">Shift</span> <span class="k">X</span> hide / show &nbsp;·&nbsp;
+        <span class="k">Ctrl</span> <span class="k">Shift</span> <span class="k">Q</span> quit
+      </span>
+    </div>
   </div>
+  <script src="renderer.js"></script>
 </body>
 </html>

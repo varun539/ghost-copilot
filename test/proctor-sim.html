@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Proctor Simulator</title>
+<style>
+  body { font-family: system-ui; background: #0f0f12; color: #e4e4e7;
+         margin: 0; padding: 24px; font-size: 14px; }
+  h1 { font-size: 16px; margin: 0 0 16px; }
+  .panel { border: 1px solid #27272a; border-radius: 10px; padding: 14px;
+           margin-bottom: 14px; background: #18181b; }
+  h2 { font-size: 11px; color: #a1a1aa; text-transform: uppercase;
+       letter-spacing: .07em; margin: 0 0 8px; }
+  .metric { display: flex; justify-content: space-between; padding: 5px 0;
+            border-bottom: 1px solid #27272a; font-size: 13px; }
+  .metric:last-child { border-bottom: 0; }
+  .val { font-family: monospace; font-weight: 700; }
+  .ok { color: #22c55e; } .bad { color: #ef4444; }
+  #log { font-family: monospace; font-size: 12px; height: 170px; overflow: auto;
+         background: #09090b; padding: 10px; border-radius: 7px; }
+  button { background: #4f46e5; color: #fff; border: 0; border-radius: 7px;
+           padding: 8px 14px; cursor: pointer; margin: 4px 6px 0 0; font-size: 13px; }
+  .q { background: #1e1b4b; padding: 12px; border-radius: 8px; margin: 10px 0;
+       line-height: 1.6; user-select: text; }
+</style>
+</head>
+<body>
+<h1>Proctor Simulator — every counter must stay 0</h1>
+
+<div class="panel">
+  <h2>Detection counters</h2>
+  <div class="metric"><span>visibilitychange / hidden</span><span class="val ok" id="m-hidden">0</span></div>
+  <div class="metric"><span>window blur</span><span class="val ok" id="m-blur">0</span></div>
+  <div class="metric"><span>fullscreenchange</span><span class="val ok" id="m-fs">0</span></div>
+  <div class="metric"><span>pointerleave (cursor left page)</span><span class="val ok" id="m-leave">0</span></div>
+  <div class="metric"><span>copy events</span><span class="val" id="m-copy">0</span></div>
+  <div class="metric"><span>focus state</span><span class="val ok" id="m-focus">focused</span></div>
+</div>
+
+<div class="panel">
+  <h2>Environment</h2>
+  <div class="metric"><span>screen</span><span class="val" id="m-screen"></span></div>
+  <div class="metric"><span>outerWidth x outerHeight</span><span class="val" id="m-outer"></span></div>
+  <div class="metric"><span>devicePixelRatio</span><span class="val" id="m-dpr"></span></div>
+  <div class="metric"><span>devtools heuristic</span><span class="val" id="m-devtools">closed</span></div>
+</div>
+
+<div class="panel">
+  <h2>Sample question</h2>
+  <div class="q" id="q">Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may assume that each input would have exactly one solution, and you may not use the same element twice.</div>
+  <button onclick="toggleSelect()">Toggle user-select:none</button>
+  <button onclick="toggleBlock()">Toggle blocked copy</button>
+  <button onclick="document.documentElement.requestFullscreen()">Force fullscreen</button>
+  <button onclick="reset()">Reset counters</button>
+</div>
+
+<div class="panel">
+  <h2>Event log</h2>
+  <div id="log"></div>
+</div>
+
+<script>
+let blocked = false;
+const c = { hidden: 0, blur: 0, fs: 0, leave: 0, copy: 0 };
+
+function log(m) {
+  const d = document.createElement('div');
+  d.textContent = new Date().toLocaleTimeString() + '  ' + m;
+  document.getElementById('log').prepend(d);
+}
+function bump(k) {
+  c[k]++;
+  const e = document.getElementById('m-' + k);
+  e.textContent = c[k];
+  e.className = 'val bad';
+  setTimeout(() => (e.className = 'val ok'), 1500);
+}
+
+addEventListener('visibilitychange', () => {
+  if (document.hidden) { bump('hidden'); log('VISIBILITY HIDDEN'); }
+});
+addEventListener('blur', () => {
+  bump('blur');
+  const f = document.getElementById('m-focus');
+  f.textContent = 'BLURRED'; f.className = 'val bad';
+  log('WINDOW BLUR');
+});
+addEventListener('focus', () => {
+  const f = document.getElementById('m-focus');
+  f.textContent = 'focused'; f.className = 'val ok';
+  log('window focus');
+});
+addEventListener('fullscreenchange', () => {
+  bump('fs'); log('FULLSCREEN ' + (document.fullscreenElement ? 'enter' : 'EXIT'));
+});
+addEventListener('pointerleave', (e) => {
+  if (e.clientY <= 0) { bump('leave'); log('POINTER LEFT PAGE'); }
+});
+addEventListener('copy', (e) => {
+  bump('copy'); log('COPY intercepted');
+  if (blocked) { e.preventDefault(); log('  -> copy BLOCKED by page'); }
+});
+
+document.getElementById('m-screen').textContent = screen.width + ' x ' + screen.height;
+document.getElementById('m-dpr').textContent = devicePixelRatio;
+setInterval(() => {
+  document.getElementById('m-outer').textContent = outerWidth + ' x ' + outerHeight;
+}, 800);
+setInterval(() => {
+  const open = outerWidth - innerWidth > 160 || outerHeight - innerHeight > 160;
+  const e = document.getElementById('m-devtools');
+  e.textContent = open ? 'OPEN' : 'closed';
+  e.className = open ? 'val bad' : 'val ok';
+}, 700);
+
+function toggleSelect() {
+  const q = document.getElementById('q');
+  const on = q.style.userSelect === 'none';
+  q.style.userSelect = on ? 'text' : 'none';
+  log('user-select: ' + (on ? 'text' : 'none'));
+}
+function toggleBlock() { blocked = !blocked; log('blocked copy: ' + blocked); }
+function reset() {
+  Object.keys(c).forEach(k => {
+    c[k] = 0;
+    const e = document.getElementById('m-' + k);
+    e.textContent = '0'; e.className = 'val ok';
+  });
+  log('counters reset');
+}
+</script>
+</body>
+</html>
