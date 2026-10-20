@@ -1,0 +1,16 @@
+{
+  "name": "ghost-copilot",
+  "productName": "GhostCopilot",
+  "version": "0.1.0",
+  "description": "Zero-interference AI overlay for proctored exams",
+  "main": "main.js",
+  "author": "VARUN",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.3.1"
+  }
+}
